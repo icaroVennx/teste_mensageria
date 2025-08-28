@@ -1,0 +1,11 @@
+    <div class="p-4">
+        <form (ngSubmit)="enviar()" #msgForm="ngForm">
+            <input type="text" [(ngModel)]="mensagem" name="mensagem" required class="border p-2 rounded" />
+            <button type="submit" class="ml-2 p-2 bg-blue-500 text-white rounded">Enviar</button>
+        </form>
+        <p *ngIf="resposta" class="mt-4 text-green-600">
+            Resposta: {{ resposta }}
+        </p>
+        <app-mensagens></app-mensagens>
+        
+    </div>

@@ -1,0 +1,51 @@
+version: "3.9"
+services:
+  app:
+    build: ./front
+    container_name: angular_app
+    ports:
+      - "4200:4200"
+    volumes:
+      - ./front:/usr/src/app
+      - /usr/src/app/node_modules
+    command: npm run start -- --host 0.0.0.0
+    depends_on:
+      - api
+    networks:
+      - app-network
+    env_file:
+      - .env
+
+  api:
+    build: ./api
+    container_name: nest_api
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./api:/usr/src/app
+
+      - /usr/src/app/node_modules
+    command: npm run start:dev
+    depends_on:
+      - rabbitmq
+    networks:
+      - app-network
+    environment:
+      RABBITMQ_URI: amqp://${RABBITMQ_USER}:${RABBITMQ_PASS}@rabbitmq:5672
+    env_file:
+      - .env
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS}
+    ports:
+      - "5672:5672"   # comunicação entre serviços
+      - "15672:15672" # painel web
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
